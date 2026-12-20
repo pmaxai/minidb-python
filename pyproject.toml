@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyminidb"
+version = "0.1.0"
+description = "Python client, DB-API driver, SQLAlchemy dialect and LangChain integration for minidb, the SQL database with built-in search by meaning"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "pmaxai" }]
+keywords = ["minidb", "database", "sql", "vector search", "embeddings", "dbapi", "sqlalchemy", "langchain"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Database",
+    "Topic :: Database :: Front-Ends",
+]
+dependencies = []
+
+[project.optional-dependencies]
+sqlalchemy = ["sqlalchemy>=2.0"]
+langchain = ["langchain-core>=0.3", "sqlalchemy>=2.0", "numpy"]
+test = ["pytest>=8", "sqlalchemy>=2.0", "langchain-core>=0.3", "numpy"]
+
+[project.urls]
+Homepage = "https://github.com/pmaxai/minidb-python"
+minidb = "https://github.com/pmaxai/minidb"
+
+# create_engine("minidb:///file.db") and "minidb+pyminidb:///file.db"
+[project.entry-points."sqlalchemy.dialects"]
+minidb = "pyminidb.sqlalchemy.dialect:MiniDBDialect"
+"minidb.pyminidb" = "pyminidb.sqlalchemy.dialect:MiniDBDialect"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyminidb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

@@ -1,0 +1,32 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out minidb
+        uses: actions/checkout@v4
+        with:
+          repository: pmaxai/minidb
+          ref: ${{ vars.MINIDB_REF || 'main' }}
+          path: minidb-src
+      - name: Build minidb
+        run: cd minidb-src && ./build.sh && ./minidb --json <<< "SELECT name FROM minidb_models;"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install -e ".[test]" langchain-community
+      - name: Test
+        run: pytest -q
+        env:
+          MINIDB_BIN: ${{ github.workspace }}/minidb-src/minidb
