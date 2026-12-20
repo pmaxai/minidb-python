@@ -119,6 +119,15 @@ retriever = store.as_retriever(search_kwargs={"k": 5})
 - `MiniDBEmbeddings(model="minilm")` is a LangChain `Embeddings` backed by minidb's models.
 - `db` can also be a SQLAlchemy engine: share one engine between the vector store and LangChain's `SQLDatabase` (SQL agents) on the same file.
 
+## Example
+
+[`examples/catalog.py`](examples/catalog.py) is a small product catalog you can search by meaning: minidb embeds name and description itself, filters like price and stock are plain SQL, and prices are stored as exact cents, shown straight from the database.
+
+```
+python examples/catalog.py init
+python examples/catalog.py search "something to keep my coffee hot" --max-price 30 --in-stock
+```
+
 ## Good to know
 
 - **One connection per database file.** minidb doesn't lock its file; two programs writing the same file lose changes. pyminidb refuses a second connection to an open file within one Python process, and the SQLAlchemy pool keeps one connection per engine (other sessions wait for it). Share one `Database`, connection or engine.
